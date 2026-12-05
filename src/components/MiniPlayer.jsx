@@ -1,34 +1,15 @@
 import { useRef } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { AudioLines, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 
 export default function MiniPlayer({ onOpen }) {
   const { track, playing, toggle, next, prev, time, duration } = usePlayer();
   const x0 = useRef(0);
   if (!track) return null;
-  return (
-    <div
-      className="mx-2 mb-1 rounded-lg overflow-hidden bg-[#2a2a2a]"
-      onClick={onOpen}
-      onTouchStart={(e) => (x0.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        const dx = e.changedTouches[0].clientX - x0.current;
-        if (dx < -60) next(); else if (dx > 60) prev();
-      }}
-    >
-      <div className="flex items-center gap-3 p-2">
-        <img src={track.thumb} alt={track.title} className="w-10 h-10 rounded object-cover" />
-        <div className="flex-1 min-w-0">
-          <p className="truncate text-sm font-semibold">{track.title}</p>
-          <p className="truncate text-xs text-white/60">{track.artist}</p>
-        </div>
-        <button onClick={(e) => { e.stopPropagation(); toggle(); }} className="p-2">
-          {playing ? <Pause fill="white" size={22} /> : <Play fill="white" size={22} />}
-        </button>
-      </div>
-      <div className="h-0.5 bg-white/20">
-        <div className="h-full bg-white" style={{ width: `${duration ? (time / duration) * 100 : 0}%` }} />
-      </div>
-    </div>
-  );
+  const progress = duration ? Math.min(100, (time / duration) * 100) : 0;
+  return <div className="mini-player" onTouchStart={(e) => { x0.current = e.touches[0].clientX; }} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - x0.current; if (dx < -65) next(); else if (dx > 65) prev(); }}>
+    <button className="mini-track" onClick={onOpen}><img src={track.thumb || ''} alt="" className="mini-art" /><span className="mini-info"><span className="mini-title">{track.title}</span><span className="mini-artist">{track.artist}</span></span><AudioLines className="mini-wave" size={17} /></button>
+    <div className="mini-controls"><button onClick={prev} aria-label="Previous track"><SkipBack size={17} /></button><button className="mini-play" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</button><button onClick={next} aria-label="Next track"><SkipForward size={17} /></button></div>
+    <div className="mini-progress"><span style={{ width: `${progress}%` }} /></div>
+  </div>;
 }
